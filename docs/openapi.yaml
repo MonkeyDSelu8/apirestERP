@@ -195,10 +195,13 @@ components:
           example: 5
         estado:         { $ref: '#/components/schemas/EstadoAusencia' }
         motivo:         { type: string, nullable: true, example: Vacaciones de verano }
-        fechaSolicitud: { type: string, format: date-time, example: '2026-07-01T10:30:00' }
+        fechaSolicitud:
+          type: string
+          description: Fecha y hora local sin zona horaria (AAAA-MM-DDThh:mm:ss)
+          example: '2026-07-01T10:30:00'
         fechaResolucion:
           type: string
-          format: date-time
+          description: Fecha y hora local sin zona horaria (AAAA-MM-DDThh:mm:ss). Vacia mientras la ausencia esta PENDIENTE
           nullable: true
           example: '2026-07-02T09:00:00'
 
@@ -206,7 +209,10 @@ components:
     ErrorResponse:
       type: object
       properties:
-        timestamp: { type: string, format: date-time, example: '2026-11-17T10:30:00' }
+        timestamp:
+          type: string
+          description: Fecha y hora local sin zona horaria (AAAA-MM-DDThh:mm:ss)
+          example: '2026-11-17T10:30:00'
         status:    { type: integer, example: 409 }
         error:     { type: string, example: Conflict }
         message:   { type: string, example: 'Dias de vacaciones insuficientes en 2026: disponibles 2, solicitados 5' }
