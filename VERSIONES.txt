@@ -1,0 +1,122 @@
+==============================================================
+  BLOC DE NOTAS - TECNOLOGIAS Y VERSIONES DEL PROYECTO
+  Proyecto: ERP Meseta - rrhh-service (Grupo 5 - RRHH)
+  Ultima revision: 01/12/2026
+==============================================================
+
+Las versiones marcadas con [ELEGIDA] las decidimos nosotros.
+Las demas las trae Spring Boot 4.2.0 automaticamente (no se
+escriben en el pom.xml, Spring elige una que encaje).
+Para comprobarlas:  mvn dependency:list
+
+
+--------------------------------------------------------------
+1. LENGUAJE Y HERRAMIENTAS DE CONSTRUCCION
+--------------------------------------------------------------
+Java (JDK) ................ 21  (21.0.12.1 LTS)  [ELEGIDA]
+   Ruta: C:\Program Files\Java\jdk-21.0.12.1
+   OJO: en el ordenador tambien esta Java 26. Maven usa el 21
+   gracias a "toolchains" (ver punto 6).
+Maven ..................... 3.10.2
+   maven-compiler-plugin .. 3.16.0
+   maven-surefire-plugin .. 3.6.1   (el que pasa los tests)
+   maven-toolchains-plugin  3.2.0   [ELEGIDA]
+
+
+--------------------------------------------------------------
+2. SPRING
+--------------------------------------------------------------
+Spring Boot ............... 4.2.0  [ELEGIDA]
+Spring Framework .......... 7.1.0  (spring-core, spring-webmvc)
+Spring Data JPA ........... 4.2.0
+
+Starters del pom.xml (paquetes "todo en uno"):
+   spring-boot-starter-webmvc      -> API REST (controllers)
+   spring-boot-starter-data-jpa    -> base de datos con JPA
+   spring-boot-starter-validation  -> @NotNull, @Size...
+   spring-boot-starter-actuator    -> GET /actuator/health
+   spring-boot-starter-webmvc-test -> tests (solo para test)
+   spring-boot-starter-data-jpa-test -> tests (solo para test)
+
+
+--------------------------------------------------------------
+3. BASE DE DATOS
+--------------------------------------------------------------
+MySQL (servidor) .......... 8.4  (lo pide el enunciado)
+mysql-connector-j ......... 26.10.0  (el "cable" Java <-> MySQL)
+Hibernate ORM ............. 7.4.15.Final
+Jakarta Persistence (JPA) . 3.2.0
+
+Configuracion (application.properties):
+   URL por defecto ........ jdbc:mysql://localhost:3306/rrhh
+   Usuario por defecto .... erp
+   Contrasena ............. NUNCA en el repositorio (variable
+                            SPRING_DATASOURCE_PASSWORD)
+   ddl-auto ............... update
+
+
+--------------------------------------------------------------
+4. API Y DOCUMENTACION
+--------------------------------------------------------------
+Puerto del servicio ....... 8085
+springdoc-openapi ......... 3.2.1  [ELEGIDA]
+   OJO: con Spring Boot 4 hay que usar springdoc 3.x.
+   La 2.x (por ejemplo 2.6.0) es para Spring Boot 3.
+Swagger UI ................ 5.35.1
+   Se ve en: http://localhost:8085/swagger-ui.html
+   Contrato: http://localhost:8085/v3/api-docs
+Jackson (JSON) ............ 3.1.8   (paquete tools.jackson)
+Tomcat (servidor web) ..... 11.0.27 (va dentro de Spring Boot)
+Hibernate Validator ....... 9.1.6.Final
+
+
+--------------------------------------------------------------
+5. PRUEBAS
+--------------------------------------------------------------
+JUnit (Jupiter) ........... 6.1.3
+Mockito ................... 5.24.0
+AssertJ ................... 3.27.7
+Postman ................... (pendiente: una coleccion por modulo)
+
+
+--------------------------------------------------------------
+6. CONFIGURACION PARA USAR JAVA 21 (toolchains)
+--------------------------------------------------------------
+Fichero: C:\Users\dtecm\.m2\toolchains.xml
+   Dice a Maven donde esta el JDK 21.
+   CADA COMPANERO necesita el suyo, con la ruta de SU JDK 21:
+
+   <toolchains>
+     <toolchain>
+       <type>jdk</type>
+       <provides><version>21</version></provides>
+       <configuration>
+         <jdkHome>RUTA_DE_TU_JDK_21</jdkHome>
+       </configuration>
+     </toolchain>
+   </toolchains>
+
+El IDE (IntelliJ / Eclipse / VS Code) tambien debe tener
+seleccionado el JDK 21 para el proyecto.
+
+
+--------------------------------------------------------------
+7. LO QUE PIDE EL ENUNCIADO Y AUN NO USAMOS
+--------------------------------------------------------------
+Docker + Docker Compose v2 . (pendiente)
+Flutter 3.x (stable) / Dart  (pendiente, frontal de RRHH)
+Git + GitHub .............. repo MonkeyDSelu8/apirestERP
+   Ramas: main (solo por Pull Request), develop, feature/...
+   Commits con Conventional Commits (feat:, fix:, test:...)
+
+AVISO: el enunciado pide "Spring Boot 3.x". El grupo ha
+decidido usar 4.2.0 -> avisar al profesor.
+
+
+--------------------------------------------------------------
+COMANDOS UTILES
+--------------------------------------------------------------
+mvn clean test ............ compilar y pasar los tests
+mvn spring-boot:run ....... arrancar (necesita MySQL encendido)
+mvn dependency:list ....... ver todas las versiones reales
+java -version ............. ver que Java tienes por defecto
