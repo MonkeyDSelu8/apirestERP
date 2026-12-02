@@ -1,0 +1,39 @@
+@startuml ausencia-secuencia-solicitar
+' Secuencia: un empleado solicita vacaciones desde la app Flutter
+title RRHH - Solicitar una ausencia
+
+actor Empleado
+participant "App Flutter" as App
+participant "AusenciaController" as Ctrl
+participant "AusenciaService" as Srv
+database "rrhh-db" as BD
+
+Empleado -> App : rellena tipo, fechas y motivo
+App -> Ctrl : POST /api/empleados/2/ausencias
+Ctrl -> Srv : solicitar(2, request)
+
+Srv -> BD : buscar empleado 2
+alt no existe
+  Srv --> Ctrl : 404 Not Found
+else inactivo
+  Srv --> Ctrl : 409 Conflict
+end
+
+Srv -> Srv : validar fechas (fin >= inicio)
+Srv -> BD : ¿hay solape con PENDIENTE/APROBADA?
+alt hay solape
+  Srv --> Ctrl : 409 Conflict
+end
+
+opt tipo = VACACIONES
+  Srv -> BD : dias de vacaciones APROBADAS este anio
+  alt no quedan dias suficientes
+    Srv --> Ctrl : 409 Conflict
+  end
+end
+
+Srv -> BD : guardar ausencia (PENDIENTE)
+Srv --> Ctrl : AusenciaResponse
+Ctrl --> App : 201 Created + JSON
+App --> Empleado : "Solicitud enviada"\n(o SnackBar con el message del error)
+@enduml

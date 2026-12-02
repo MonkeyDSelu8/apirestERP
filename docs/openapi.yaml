@@ -1,0 +1,230 @@
+openapi: 3.0.3
+info:
+  title: rrhh-service - API de Recursos Humanos (ERP Meseta)
+  version: 0.1.0
+  description: |
+    Contrato de la API del modulo RRHH (Grupo 5).
+    Cada paquete de trabajo anade aqui sus endpoints:
+      - Paquete A: departamentos y empleados
+      - Paquete B: fichajes
+      - Paquete C: ausencias   <-- este bloque
+      - Paquete D: nominas y estadisticas
+servers:
+  - url: http://localhost:8085
+    description: Local
+
+tags:
+  - name: Ausencias
+    description: Solicitud, consulta y resolucion de ausencias (Paquete C)
+
+paths:
+
+  # ---------------------------------------------------------------
+  # PAQUETE C - AUSENCIAS
+  # ---------------------------------------------------------------
+  /api/empleados/{empleadoId}/ausencias:
+    parameters:
+      - $ref: '#/components/parameters/EmpleadoId'
+    get:
+      tags: [Ausencias]
+      summary: Ausencias de un empleado
+      description: Devuelve todas las ausencias del empleado, de la mas reciente a la mas antigua.
+      operationId: listarAusenciasDeEmpleado
+      responses:
+        '200':
+          description: Lista de ausencias (puede estar vacia)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AusenciaResponse'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+    post:
+      tags: [Ausencias]
+      summary: Solicitar una ausencia
+      description: |
+        Crea una ausencia en estado PENDIENTE.
+        Reglas:
+          - El empleado debe existir (404) y estar activo (409).
+          - fechaFin no puede ser anterior a fechaInicio (400).
+          - No puede solaparse con otra ausencia PENDIENTE o APROBADA del empleado (409).
+          - Si es VACACIONES, no puede superar los dias disponibles del anio (22 por defecto) (409).
+      operationId: solicitarAusencia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AusenciaRequest'
+      responses:
+        '201':
+          description: Ausencia creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AusenciaResponse'
+        '400':
+          $ref: '#/components/responses/DatosNoValidos'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+
+  /api/ausencias:
+    get:
+      tags: [Ausencias]
+      summary: Bandeja de ausencias
+      description: Lista todas las ausencias. Se puede filtrar por estado (?estado=PENDIENTE).
+      operationId: listarAusencias
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/EstadoAusencia'
+      responses:
+        '200':
+          description: Lista de ausencias
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AusenciaResponse'
+        '400':
+          $ref: '#/components/responses/DatosNoValidos'
+
+  /api/ausencias/{id}/aprobar:
+    parameters:
+      - $ref: '#/components/parameters/AusenciaId'
+    post:
+      tags: [Ausencias]
+      summary: Aprobar una ausencia
+      description: |
+        Solo se puede aprobar una ausencia PENDIENTE (si no, 409).
+        Si es VACACIONES se vuelven a comprobar los dias disponibles (409).
+      operationId: aprobarAusencia
+      responses:
+        '200':
+          description: Ausencia aprobada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AusenciaResponse'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+
+  /api/ausencias/{id}/rechazar:
+    parameters:
+      - $ref: '#/components/parameters/AusenciaId'
+    post:
+      tags: [Ausencias]
+      summary: Rechazar una ausencia
+      description: Solo se puede rechazar una ausencia PENDIENTE (si no, 409).
+      operationId: rechazarAusencia
+      responses:
+        '200':
+          description: Ausencia rechazada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AusenciaResponse'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+
+components:
+
+  parameters:
+    EmpleadoId:
+      name: empleadoId
+      in: path
+      required: true
+      schema: { type: integer, format: int64, example: 2 }
+    AusenciaId:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64, example: 100 }
+
+  schemas:
+    TipoAusencia:
+      type: string
+      enum: [VACACIONES, BAJA_MEDICA, PERMISO, OTRO]
+
+    EstadoAusencia:
+      type: string
+      enum: [PENDIENTE, APROBADA, RECHAZADA]
+
+    AusenciaRequest:
+      type: object
+      required: [tipo, fechaInicio, fechaFin]
+      properties:
+        tipo:
+          $ref: '#/components/schemas/TipoAusencia'
+        fechaInicio:
+          type: string
+          format: date
+          example: '2026-08-03'
+        fechaFin:
+          type: string
+          format: date
+          example: '2026-08-07'
+        motivo:
+          type: string
+          maxLength: 500
+          example: Vacaciones de verano
+
+    AusenciaResponse:
+      type: object
+      properties:
+        id:             { type: integer, format: int64, example: 100 }
+        empleadoId:     { type: integer, format: int64, example: 2 }
+        empleadoNombre: { type: string, example: Lucia Pardo Martin }
+        tipo:           { $ref: '#/components/schemas/TipoAusencia' }
+        fechaInicio:    { type: string, format: date, example: '2026-08-03' }
+        fechaFin:       { type: string, format: date, example: '2026-08-07' }
+        dias:
+          type: integer
+          description: Dias naturales, contando el primero y el ultimo
+          example: 5
+        estado:         { $ref: '#/components/schemas/EstadoAusencia' }
+        motivo:         { type: string, nullable: true, example: Vacaciones de verano }
+        fechaSolicitud: { type: string, format: date-time, example: '2026-07-01T10:30:00' }
+        fechaResolucion:
+          type: string
+          format: date-time
+          nullable: true
+          example: '2026-07-02T09:00:00'
+
+    # Formato de error comun a todo el ERP (apartado 4.3 del enunciado)
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp: { type: string, format: date-time, example: '2026-11-17T10:30:00' }
+        status:    { type: integer, example: 409 }
+        error:     { type: string, example: Conflict }
+        message:   { type: string, example: 'Dias de vacaciones insuficientes en 2026: disponibles 2, solicitados 5' }
+        path:      { type: string, example: /api/empleados/2/ausencias }
+
+  responses:
+    DatosNoValidos:
+      description: Datos de entrada no validos
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    NoEncontrado:
+      description: El empleado o la ausencia no existen
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    Conflicto:
+      description: Se incumple una regla de negocio
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }

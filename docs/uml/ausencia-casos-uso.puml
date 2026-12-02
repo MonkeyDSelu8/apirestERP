@@ -1,0 +1,26 @@
+@startuml ausencia-casos-uso
+' Casos de uso del Paquete C (Ausencias)
+title RRHH - Casos de uso de ausencias
+left to right direction
+
+actor Empleado
+actor "Responsable RRHH" as Responsable
+
+rectangle "rrhh-service - Ausencias" {
+  usecase "Solicitar ausencia" as UC1
+  usecase "Consultar mis ausencias" as UC2
+  usecase "Ver bandeja de ausencias\n(filtrar por estado)" as UC3
+  usecase "Aprobar ausencia" as UC4
+  usecase "Rechazar ausencia" as UC5
+  usecase "Comprobar dias\nde vacaciones" as UC6
+}
+
+Empleado --> UC1
+Empleado --> UC2
+Responsable --> UC3
+Responsable --> UC4
+Responsable --> UC5
+
+UC1 ..> UC6 : <<include>>
+UC4 ..> UC6 : <<include>>
+@enduml
