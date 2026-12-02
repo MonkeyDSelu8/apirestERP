@@ -1,0 +1,33 @@
+# Odoo para la actividad de aula del Sprint 0 (analisis ERP-CRM, RA1)
+# Arrancar:  docker compose up -d     (desde esta carpeta)
+# Abrir:     http://localhost:8069
+# Parar:     docker compose down      (anade -v para borrar tambien los datos)
+#
+# Solo es para explorar Odoo en local. No forma parte del ERP Meseta.
+
+services:
+  odoo-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${ODOO_DB_PASSWORD:-odoo}
+    volumes:
+      - odoo_db_data:/var/lib/postgresql/data
+
+  odoo:
+    image: odoo:19
+    depends_on:
+      - odoo-db
+    ports:
+      - "8069:8069"
+    environment:
+      HOST: odoo-db
+      USER: odoo
+      PASSWORD: ${ODOO_DB_PASSWORD:-odoo}
+    volumes:
+      - odoo_web_data:/var/lib/odoo
+
+volumes:
+  odoo_db_data:
+  odoo_web_data:
