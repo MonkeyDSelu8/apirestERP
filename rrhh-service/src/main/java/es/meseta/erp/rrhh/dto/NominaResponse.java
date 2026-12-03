@@ -10,7 +10,7 @@ public record NominaResponse(
         BigDecimal cotizacionSS, BigDecimal retencionIrpf,
         BigDecimal liquido) {
 
-    public static NominaResponse de(Nomina n) {
+    public static NominaResponse from(Nomina n) {
         return new NominaResponse(
                 n.getId(), n.getEmpleado().getId(),
                 n.getEmpleado().getNombre() + " " + n.getEmpleado().getApellidos(),
