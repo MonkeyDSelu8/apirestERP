@@ -2,6 +2,7 @@ package es.meseta.erp.rrhh.repository;
 
 import es.meseta.erp.rrhh.model.Ausencia;
 import es.meseta.erp.rrhh.model.EstadoAusencia;
+import es.meseta.erp.rrhh.model.TipoAusencia;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -34,4 +35,8 @@ public interface AusenciaRepository extends JpaRepository<Ausencia, Long> {
     boolean existeSolape(@Param("empleadoId") Long empleadoId,
                          @Param("inicio") LocalDate inicio,
                          @Param("fin") LocalDate fin);
+
+    // Regla de vacaciones: ausencias de un tipo y estado cuyo inicio cae en el rango (p. ej. todo un anio)
+    List<Ausencia> findByEmpleadoIdAndTipoAndEstadoAndFechaInicioBetween(
+            Long empleadoId, TipoAusencia tipo, EstadoAusencia estado, LocalDate desde, LocalDate hasta);
 }
