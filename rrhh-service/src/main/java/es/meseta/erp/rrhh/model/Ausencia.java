@@ -42,6 +42,14 @@ public class Ausencia {
     // Vacia (null) mientras la ausencia esta PENDIENTE
     private LocalDateTime fechaResolucion;
 
+    /** Se ejecuta solo, justo antes de guardar la ausencia por primera vez. */
+    @PrePersist
+    void alCrear() {
+        if (fechaSolicitud == null) {
+            fechaSolicitud = LocalDateTime.now();
+        }
+    }
+
     /** Dias naturales contando el primero y el ultimo: del 3 al 7 de agosto = 5 dias. */
     public long getDias() {
         return ChronoUnit.DAYS.between(fechaInicio, fechaFin) + 1;
