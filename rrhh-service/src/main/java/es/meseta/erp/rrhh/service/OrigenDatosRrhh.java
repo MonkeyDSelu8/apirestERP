@@ -7,9 +7,15 @@ import java.time.YearMonth;
 @Component
 public class OrigenDatosRrhh {
 
+    private final AbsentismoService absentismo;
+
+    public OrigenDatosRrhh(AbsentismoService absentismo) {
+        this.absentismo = absentismo;
+    }
+
     // TODO alumno B: sumar las horas trabajadas de los fichajes del mes
     public double horasTrabajadas(YearMonth mes) { return 0.0; }
 
-    // TODO alumno C: % = días de ausencia aprobados / (días laborables x plantilla) x 100
-    public double absentismo(YearMonth mes) { return 0.0; }
+    // Alumno C: % = días laborables de ausencia aprobados / (días laborables x plantilla) x 100
+    public double absentismo(YearMonth mes) { return absentismo.porcentaje(mes); }
 }

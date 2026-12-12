@@ -36,6 +36,10 @@ public interface AusenciaRepository extends JpaRepository<Ausencia, Long> {
                          @Param("inicio") LocalDate inicio,
                          @Param("fin") LocalDate fin);
 
+    // Absentismo: ausencias en un estado que tocan algun dia del rango (p. ej. un mes)
+    List<Ausencia> findByEstadoAndFechaInicioLessThanEqualAndFechaFinGreaterThanEqual(
+            EstadoAusencia estado, LocalDate hasta, LocalDate desde);
+
     // Regla de vacaciones: ausencias de un tipo y estado cuyo inicio cae en el rango (p. ej. todo un anio)
     List<Ausencia> findByEmpleadoIdAndTipoAndEstadoAndFechaInicioBetween(
             Long empleadoId, TipoAusencia tipo, EstadoAusencia estado, LocalDate desde, LocalDate hasta);
