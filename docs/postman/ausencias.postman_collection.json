@@ -1,0 +1,133 @@
+{
+  "info": {
+    "name": "RRHH - Ausencias (paquete C)",
+    "description": "Pruebas de los endpoints de ausencias de rrhh-service.\nEjecutar en orden con la base de datos recien creada (data.sql cargado).\nPara repetir: borrar la BD o cambiar las fechas de la peticion 2.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8085/api" },
+    { "key": "ausenciaId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Ausencias de Lucía (empleado 2) - 200",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('Devuelve una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/empleados/2/ausencias" }
+    },
+    {
+      "name": "2. Solicitar vacaciones - 201",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('201 Created', () => pm.response.to.have.status(201));",
+        "const a = pm.response.json();",
+        "pm.test('Nace PENDIENTE', () => pm.expect(a.estado).to.eql('PENDIENTE'));",
+        "pm.test('Cuenta 5 dias', () => pm.expect(a.dias).to.eql(5));",
+        "pm.collectionVariables.set('ausenciaId', a.id);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/empleados/2/ausencias",
+        "body": { "mode": "raw", "raw": "{\n  \"tipo\": \"VACACIONES\",\n  \"fechaInicio\": \"2026-10-05\",\n  \"fechaFin\": \"2026-10-09\",\n  \"motivo\": \"Puente de octubre\"\n}" }
+      }
+    },
+    {
+      "name": "3. Solicitar con solape - 409",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+        "pm.test('Trae el formato de error comun', () => pm.expect(pm.response.json()).to.have.keys('timestamp','status','error','message','path'));"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/empleados/2/ausencias",
+        "body": { "mode": "raw", "raw": "{\n  \"tipo\": \"PERMISO\",\n  \"fechaInicio\": \"2026-10-08\",\n  \"fechaFin\": \"2026-10-12\"\n}" }
+      }
+    },
+    {
+      "name": "4. Más vacaciones de las disponibles - 409",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+        "pm.test('Explica los dias que quedan', () => pm.expect(pm.response.json().message).to.include('disponibles'));"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/empleados/3/ausencias",
+        "body": { "mode": "raw", "raw": "{\n  \"tipo\": \"VACACIONES\",\n  \"fechaInicio\": \"2026-06-01\",\n  \"fechaFin\": \"2026-06-30\"\n}" }
+      }
+    },
+    {
+      "name": "5. Fecha fin antes que inicio - 400",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/empleados/2/ausencias",
+        "body": { "mode": "raw", "raw": "{\n  \"tipo\": \"PERMISO\",\n  \"fechaInicio\": \"2026-09-10\",\n  \"fechaFin\": \"2026-09-01\"\n}" }
+      }
+    },
+    {
+      "name": "6. Tipo que no existe - 400",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/empleados/2/ausencias",
+        "body": { "mode": "raw", "raw": "{\n  \"tipo\": \"FIESTA\",\n  \"fechaInicio\": \"2026-09-01\",\n  \"fechaFin\": \"2026-09-02\"\n}" }
+      }
+    },
+    {
+      "name": "7. Empleado que no existe - 404",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/empleados/99/ausencias" }
+    },
+    {
+      "name": "8. Bandeja de PENDIENTES - 200",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('Todas estan PENDIENTE', () => pm.response.json().forEach(a => pm.expect(a.estado).to.eql('PENDIENTE')));"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/ausencias?estado=PENDIENTE" }
+    },
+    {
+      "name": "9. Aprobar la ausencia creada - 200",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('Pasa a APROBADA', () => pm.expect(pm.response.json().estado).to.eql('APROBADA'));",
+        "pm.test('Tiene fecha de resolucion', () => pm.expect(pm.response.json().fechaResolucion).to.not.be.null);"
+      ] } }],
+      "request": { "method": "POST", "url": "{{baseUrl}}/ausencias/{{ausenciaId}}/aprobar" }
+    },
+    {
+      "name": "10. Aprobarla otra vez - 409",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+      ] } }],
+      "request": { "method": "POST", "url": "{{baseUrl}}/ausencias/{{ausenciaId}}/aprobar" }
+    },
+    {
+      "name": "11. Rechazar la 101 (permiso de Diego) - 200",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('Pasa a RECHAZADA', () => pm.expect(pm.response.json().estado).to.eql('RECHAZADA'));"
+      ] } }],
+      "request": { "method": "POST", "url": "{{baseUrl}}/ausencias/101/rechazar" }
+    },
+    {
+      "name": "12. Estado que no existe en la bandeja - 400",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/ausencias?estado=XYZ" }
+    }
+  ]
+}
