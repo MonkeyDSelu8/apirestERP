@@ -1,0 +1,31 @@
+# --- Cosas locales que NO se suben al repositorio ---
+
+# Codigo antiguo que solo uso como referencia
+ConsultasAnteriores/
+
+# Enunciado del profesor (ya lo tenemos todos)
+Practica_SGE_ERP_Microservicios.pdf
+
+# Ficheros con contrasenas (se sube solo .env.example)
+.env
+
+# Maven: lo que genera al compilar
+target/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Flutter / Dart
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

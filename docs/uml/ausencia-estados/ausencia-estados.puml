@@ -1,0 +1,24 @@
+@startuml ausencia-estados
+' Ciclo de vida de una ausencia (figura 16 del enunciado)
+title RRHH - Ciclo de vida de la ausencia
+
+[*] --> PENDIENTE : solicitar\n[sin solape y con dias disponibles]
+
+PENDIENTE --> APROBADA : aprobar\n[si es VACACIONES: quedan dias]
+PENDIENTE --> RECHAZADA : rechazar
+
+APROBADA --> [*]
+RECHAZADA --> [*]
+
+note right of APROBADA
+  Estado final:
+  ya no se puede aprobar
+  ni rechazar otra vez (409)
+end note
+
+note right of RECHAZADA
+  No ocupa dias:
+  no cuenta para solapes
+  ni para vacaciones
+end note
+@enduml

@@ -1,0 +1,44 @@
+@startuml ausencia-clases
+' Diagrama de clases del Paquete C (Ausencias)
+title RRHH - Paquete C: Ausencias (clases)
+
+enum TipoAusencia {
+  VACACIONES
+  BAJA_MEDICA
+  PERMISO
+  OTRO
+}
+
+enum EstadoAusencia {
+  PENDIENTE
+  APROBADA
+  RECHAZADA
+}
+
+class Empleado <<Paquete A>> {
+  - id : Long
+  - nombre : String
+  - apellidos : String
+  - activo : boolean
+  - diasVacacionesAnuales : int = 22
+}
+
+class Ausencia {
+  - id : Long
+  - fechaInicio : LocalDate
+  - fechaFin : LocalDate
+  - motivo : String
+  - fechaSolicitud : LocalDateTime
+  - fechaResolucion : LocalDateTime
+  + getDias() : long
+}
+
+Empleado "1" -- "0..*" Ausencia : solicita >
+Ausencia --> "1" TipoAusencia : tipo
+Ausencia --> "1" EstadoAusencia : estado
+
+note right of Ausencia
+  dias = fechaFin - fechaInicio + 1
+  (del 3 al 7 de agosto = 5 dias)
+end note
+@enduml
