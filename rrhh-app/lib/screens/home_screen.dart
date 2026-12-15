@@ -15,9 +15,25 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _pestana = 0;
+  // En la web se puede abrir directamente una pestana: http://localhost:8095/?pestana=2
+  int _pestana = _pestanaInicial();
 
   static const _titulos = ['Mis ausencias', 'Solicitar ausencia', 'Bandeja de ausencias'];
+
+  static int _pestanaInicial() {
+    final n = int.tryParse(Uri.base.queryParameters['pestana'] ?? '');
+    return (n != null && n >= 0 && n < _titulos.length) ? n : 0;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // ...y la pantalla de ajustes con ?ajustes=1
+    if (Uri.base.queryParameters['ajustes'] == '1') {
+      WidgetsBinding.instance.addPostFrameCallback((_) => Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const AjustesScreen())));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

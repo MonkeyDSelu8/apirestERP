@@ -27,6 +27,8 @@ flutter run -d chrome --web-port 8095
 
 El puerto 8095 es el que permite el CORS del backend.
 
+En la web se puede abrir una pestaña directamente: `?pestana=1` (Solicitar), `?pestana=2` (Bandeja) o `?ajustes=1`.
+
 En el emulador de Android la API es `http://10.0.2.2:8085/api` (se cambia en **Ajustes**, el icono ⚙️).
 
 ## Tests
