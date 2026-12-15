@@ -89,3 +89,16 @@ En el emulador de Android, cambia la URL en **Ajustes** a `http://10.0.2.2:8085/
 | La app dice *No se puede conectar con el servidor* | El backend no está arrancado o la URL de Ajustes es incorrecta |
 | Error de CORS en la consola del navegador | La app no está en el puerto 8095 (o 8080) |
 | `mvn test` falla en `contextLoads` | Ese test necesita MySQL arrancado |
+| En el emulador de Android sale *El servidor tarda demasiado en responder* con `http://10.0.2.2:8085/api` | En algunos Windows con WSL, `10.0.2.2` (el `localhost` del PC visto desde el emulador) se queda colgado. Pon en Ajustes la **IP del PC** (`ipconfig` → Dirección IPv4), por ejemplo `http://192.168.1.40:8085/api` |
+
+---
+
+## APK de Android
+
+```
+cd rrhh-app
+flutter build apk --release --dart-define=API_BASE_URL=http://10.0.2.2:8085/api
+```
+
+El fichero queda en `rrhh-app/build/app/outputs/flutter-apk/app-release.apk`. Se instala arrastrándolo al emulador o con `adb install`.
+En un móvil de verdad, cambia la URL en **Ajustes** a la IP del PC (el móvil y el PC tienen que estar en la misma wifi).
