@@ -46,7 +46,7 @@ public class Ausencia {
     @PrePersist
     void alCrear() {
         if (fechaSolicitud == null) {
-            fechaSolicitud = LocalDateTime.now();
+            fechaSolicitud = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
         }
     }
 

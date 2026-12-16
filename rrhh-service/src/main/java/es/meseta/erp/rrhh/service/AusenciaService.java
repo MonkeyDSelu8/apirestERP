@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -72,7 +73,7 @@ public class AusenciaService {
         ausencia.setFechaFin(req.fechaFin());
         ausencia.setMotivo(req.motivo());
         ausencia.setEstado(EstadoAusencia.PENDIENTE);
-        ausencia.setFechaSolicitud(LocalDateTime.now());
+        ausencia.setFechaSolicitud(LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS));
 
         // Regla: las vacaciones no pueden superar los dias disponibles del anio (409)
         if (ausencia.getTipo() == TipoAusencia.VACACIONES) {
@@ -90,7 +91,7 @@ public class AusenciaService {
             comprobarDiasDisponibles(ausencia.getEmpleado(), ausencia);
         }
         ausencia.setEstado(EstadoAusencia.APROBADA);
-        ausencia.setFechaResolucion(LocalDateTime.now());
+        ausencia.setFechaResolucion(LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS));
         return AusenciaResponse.from(ausenciaRepo.save(ausencia));
     }
 
@@ -99,7 +100,7 @@ public class AusenciaService {
         Ausencia ausencia = buscarAusencia(ausenciaId);
         comprobarPendiente(ausencia, "rechazar");
         ausencia.setEstado(EstadoAusencia.RECHAZADA);
-        ausencia.setFechaResolucion(LocalDateTime.now());
+        ausencia.setFechaResolucion(LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS));
         return AusenciaResponse.from(ausenciaRepo.save(ausencia));
     }
 
