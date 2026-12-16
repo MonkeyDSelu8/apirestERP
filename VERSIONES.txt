@@ -104,7 +104,8 @@ seleccionado el JDK 21 para el proyecto.
 7. LO QUE PIDE EL ENUNCIADO Y AUN NO USAMOS
 --------------------------------------------------------------
 Docker + Docker Compose v2 . (pendiente)
-Flutter 3.x (stable) / Dart  (pendiente, frontal de RRHH)
+Flutter ................... 3.47.5 (stable) / Dart 3.13  [ELEGIDA]
+   La misma en el CI (.github/workflows/ci.yml). Si se cambia, cambiarla en los dos sitios.
 Git + GitHub .............. repo MonkeyDSelu8/apirestERP
    Ramas: main (solo por Pull Request), develop, feature/...
    Commits con Conventional Commits (feat:, fix:, test:...)

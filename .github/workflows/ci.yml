@@ -71,10 +71,13 @@ jobs:
         run: |
           if [ -f rrhh-app/pubspec.yaml ]; then echo "si=true" >> "$GITHUB_OUTPUT"; else echo "si=false" >> "$GITHUB_OUTPUT"; fi
 
-      - name: Flutter (stable)
+      # Misma version que usa el grupo (VERSIONES.txt). Con "la ultima" el CI puede
+      # fallar por avisos nuevos que en nuestros ordenadores no salen.
+      - name: Flutter 3.47.5
         if: steps.hay_app.outputs.si == 'true'
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: 3.47.5
           channel: stable
           cache: true
 
