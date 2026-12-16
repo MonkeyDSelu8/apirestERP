@@ -1,0 +1,54 @@
+# Modulo RRHH completo: base de datos + servicio + app (apartado 4.8)
+#
+#   1. Copiar .env.example a .env y poner las contrasenas
+#   2. docker compose up -d --build
+#   3. API:  http://localhost:8085/swagger-ui.html
+#      App:  http://localhost:8095
+#
+# Ventas (I9) se simula con un stub (VENTAS_STUB=true) hasta que el grupo 3 tenga su API.
+
+services:
+  rrhh-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: rrhh
+      MYSQL_USER: erp
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - rrhh_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "erp", "-p${DB_PASSWORD}"]
+      interval: 10s
+      retries: 10
+
+  rrhh-service:
+    build: ./rrhh-service
+    image: ghcr.io/${GHCR_ORG:-meseta}/rrhh-service:${VERSION:-1.0}
+    depends_on:
+      rrhh-db:
+        condition: service_healthy   # no arranca hasta que MySQL responde
+    ports:
+      - "8085:8085"
+    environment:
+      SERVER_PORT: 8085
+      SPRING_DATASOURCE_URL: jdbc:mysql://rrhh-db:3306/rrhh
+      SPRING_DATASOURCE_USERNAME: erp
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      VENTAS_SERVICE_URL: ${VENTAS_SERVICE_URL:-http://ventas-service:8083}
+      VENTAS_STUB: ${VENTAS_STUB:-true}
+      CORS_ALLOWED_ORIGINS: http://localhost:8080,http://localhost:8095
+
+  rrhh-app:
+    build:
+      context: ./rrhh-app
+      args:
+        API_BASE_URL: http://localhost:8085/api
+    image: ghcr.io/${GHCR_ORG:-meseta}/rrhh-app:${VERSION:-1.0}
+    depends_on:
+      - rrhh-service
+    ports:
+      - "8095:80"
+
+volumes:
+  rrhh_data:
