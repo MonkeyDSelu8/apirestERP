@@ -1,0 +1,94 @@
+# CI del modulo RRHH: compila y pasa los tests en cada push y en cada PR a develop/main.
+# Si algo falla, el PR sale con una X roja ANTES de fusionarlo.
+
+name: CI
+
+on:
+  push:
+    branches: [develop, main, "feature/**", "fix/**", "ci/**"]
+  pull_request:
+    branches: [develop, main]
+
+# Si llega otro push a la misma rama, se cancela la ejecucion anterior (ahorra minutos)
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: rrhh-service (Java 21 + MySQL)
+    runs-on: ubuntu-latest
+
+    # MySQL de verdad para que tambien pase el test contextLoads y se cargue data.sql
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: rrhh
+          MYSQL_USER: erp
+          MYSQL_PASSWORD: erp_ci
+          MYSQL_ROOT_PASSWORD: root_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uerp -perp_ci"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/rrhh
+      SPRING_DATASOURCE_USERNAME: erp
+      SPRING_DATASOURCE_PASSWORD: erp_ci
+
+    defaults:
+      run:
+        working-directory: rrhh-service
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compilar y pasar los tests
+        run: mvn -B test
+
+  app:
+    name: rrhh-app (Flutter)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # La app aun no existe en todas las ramas: si no esta, el job no hace nada
+      - name: Comprobar si hay app Flutter
+        id: hay_app
+        run: |
+          if [ -f rrhh-app/pubspec.yaml ]; then echo "si=true" >> "$GITHUB_OUTPUT"; else echo "si=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Flutter (stable)
+        if: steps.hay_app.outputs.si == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Dependencias
+        if: steps.hay_app.outputs.si == 'true'
+        working-directory: rrhh-app
+        run: flutter pub get
+
+      - name: Analizar el codigo
+        if: steps.hay_app.outputs.si == 'true'
+        working-directory: rrhh-app
+        run: flutter analyze
+
+      - name: Tests
+        if: steps.hay_app.outputs.si == 'true'
+        working-directory: rrhh-app
+        run: flutter test
