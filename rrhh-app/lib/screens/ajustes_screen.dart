@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../config.dart';
 import '../providers/ajustes_provider.dart';
+import '../providers/ausencias_provider.dart';
 
 /// Pantalla para cambiar la URL de la API (obligatoria segun el enunciado) y el empleado actual.
 class AjustesScreen extends StatefulWidget {
@@ -39,6 +40,10 @@ class _AjustesScreenState extends State<AjustesScreen> {
           empleadoId: int.parse(_empleado.text.trim()),
         );
     if (!mounted) return;
+    // Con la URL o el empleado nuevos hay que volver a pedir los datos
+    final ausencias = context.read<AusenciasProvider>();
+    ausencias.cargarMias();
+    ausencias.cargarBandeja(ausencias.filtroBandeja);
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ajustes guardados')));
     Navigator.of(context).pop();
   }
