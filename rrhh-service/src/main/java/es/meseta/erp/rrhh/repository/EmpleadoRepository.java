@@ -12,6 +12,10 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, Long> {
 
     List<Empleado> findByActivoTrue();
 
+    // Lo usa EstadisticasService (paquete D): plantilla activa agrupada por rol -> [rol, cantidad]
+    @Query("select e.rol, count(e) from Empleado e where e.activo = true group by e.rol")
+    List<Object[]> plantillaPorRol();
+
     boolean existsByDni(String dni);
 
     boolean existsByDniAndIdNot(String dni, Long id);
