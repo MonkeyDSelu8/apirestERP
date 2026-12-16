@@ -1,9 +1,18 @@
-// PROVISIONAL (alumno A): sustituir por la versión definitiva
+
 package es.meseta.erp.rrhh.model;
 
-import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 
 @Entity
 public class Empleado {
@@ -35,107 +44,49 @@ public class Empleado {
     private int diasVacacionesAnuales = 22;
     private boolean activo = true;
 
-    public Long getId() {
-        return id;
-    }
+    @ManyToOne
+    @JoinColumn(name = "departamento_id")
+    private Departamento departamento;
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public String getDni() {
-        return dni;
-    }
+    public String getDni() { return dni; }
+    public void setDni(String dni) { this.dni = dni; }
 
-    public void setDni(String dni) {
-        this.dni = dni;
-    }
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
 
-    public String getNombre() {
-        return nombre;
-    }
+    public String getApellidos() { return apellidos; }
+    public void setApellidos(String apellidos) { this.apellidos = apellidos; }
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
 
-    public String getApellidos() {
-        return apellidos;
-    }
+    public String getTelefono() { return telefono; }
+    public void setTelefono(String telefono) { this.telefono = telefono; }
 
-    public void setApellidos(String apellidos) {
-        this.apellidos = apellidos;
-    }
+    public String getPuesto() { return puesto; }
+    public void setPuesto(String puesto) { this.puesto = puesto; }
 
-    public String getEmail() {
-        return email;
-    }
+    public RolEmpleado getRol() { return rol; }
+    public void setRol(RolEmpleado rol) { this.rol = rol; }
 
-    public void setEmail(String email) {
-        this.email = email;
-    }
+    public LocalDate getFechaAlta() { return fechaAlta; }
+    public void setFechaAlta(LocalDate fechaAlta) { this.fechaAlta = fechaAlta; }
 
-    public String getTelefono() {
-        return telefono;
-    }
+    public BigDecimal getSalarioBrutoAnual() { return salarioBrutoAnual; }
+    public void setSalarioBrutoAnual(BigDecimal salarioBrutoAnual) { this.salarioBrutoAnual = salarioBrutoAnual; }
 
-    public void setTelefono(String telefono) {
-        this.telefono = telefono;
-    }
+    public BigDecimal getPorcentajeIrpf() { return porcentajeIrpf; }
+    public void setPorcentajeIrpf(BigDecimal porcentajeIrpf) { this.porcentajeIrpf = porcentajeIrpf; }
 
-    public String getPuesto() {
-        return puesto;
-    }
+    public int getDiasVacacionesAnuales() { return diasVacacionesAnuales; }
+    public void setDiasVacacionesAnuales(int diasVacacionesAnuales) { this.diasVacacionesAnuales = diasVacacionesAnuales; }
 
-    public void setPuesto(String puesto) {
-        this.puesto = puesto;
-    }
+    public boolean isActivo() { return activo; }
+    public void setActivo(boolean activo) { this.activo = activo; }
 
-    public RolEmpleado getRol() {
-        return rol;
-    }
-
-    public void setRol(RolEmpleado rol) {
-        this.rol = rol;
-    }
-
-    public LocalDate getFechaAlta() {
-        return fechaAlta;
-    }
-
-    public void setFechaAlta(LocalDate fechaAlta) {
-        this.fechaAlta = fechaAlta;
-    }
-
-    public BigDecimal getSalarioBrutoAnual() {
-        return salarioBrutoAnual;
-    }
-
-    public void setSalarioBrutoAnual(BigDecimal salarioBrutoAnual) {
-        this.salarioBrutoAnual = salarioBrutoAnual;
-    }
-
-    public BigDecimal getPorcentajeIrpf() {
-        return porcentajeIrpf;
-    }
-
-    public void setPorcentajeIrpf(BigDecimal porcentajeIrpf) {
-        this.porcentajeIrpf = porcentajeIrpf;
-    }
-
-    public int getDiasVacacionesAnuales() {
-        return diasVacacionesAnuales;
-    }
-
-    public void setDiasVacacionesAnuales(int diasVacacionesAnuales) {
-        this.diasVacacionesAnuales = diasVacacionesAnuales;
-    }
-
-    public boolean isActivo() {
-        return activo;
-    }
-
-    public void setActivo(boolean activo) {
-        this.activo = activo;
-    }
+    public Departamento getDepartamento() { return departamento; }
+    public void setDepartamento(Departamento departamento) { this.departamento = departamento; }
 }
