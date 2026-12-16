@@ -49,6 +49,7 @@ paths:
         Reglas:
           - El empleado debe existir (404) y estar activo (409).
           - fechaFin no puede ser anterior a fechaInicio (400).
+          - La ausencia no puede pasar de un anio a otro: se piden dos separadas (400).
           - No puede solaparse con otra ausencia PENDIENTE o APROBADA del empleado (409).
           - Si es VACACIONES, no puede superar los dias disponibles del anio (22 por defecto) (409).
       operationId: solicitarAusencia
