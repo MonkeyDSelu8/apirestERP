@@ -1,7 +1,7 @@
 # Manual de usuario · Ausencias (paquete C)
 
 > Parte de `docs/manual-usuario.pdf` (RA3). Cada paquete escribe su apartado y luego se juntan en un PDF.
-> Donde pone **📷 Captura** hay que poner la imagen de esa pantalla (guardarlas en `docs/capturas/`).
+> Las capturas están en `docs/capturas/` (app en el navegador con los datos de ejemplo de `data.sql`).
 
 La app **RRHH Meseta** permite a los empleados pedir vacaciones, permisos o bajas y al responsable aprobarlas o rechazarlas.
 Funciona en el móvil (Android) y en el navegador.
@@ -20,7 +20,7 @@ La primera vez, comprueba que la app sabe dónde está el servidor:
 3. **Id del empleado**: quién usa la app (por ahora no hay inicio de sesión). Ejemplo: `2` = Lucía Pardo.
 4. Pulsa **Guardar**. Se recuerda para la próxima vez.
 
-📷 Captura: `ajustes.png`
+![Pantalla de ajustes](capturas/ajustes.png)
 
 ---
 
@@ -35,7 +35,7 @@ La primera vez, comprueba que la app sabe dónde está el servidor:
 
 Si todo va bien, aparece abajo *"Solicitud enviada: 5 días, pendiente de aprobar"* y la app te lleva a **Mis ausencias**.
 
-📷 Captura: `solicitar.png`
+![Formulario para solicitar una ausencia](capturas/solicitar.png)
 
 ### Mensajes que pueden salir
 
@@ -58,13 +58,13 @@ Pulsa **Mis ausencias**. Verás todas tus ausencias, de la más reciente a la m�
 - el tipo y las fechas,
 - los días que ocupa (naturales, contando el primero y el último),
 - el estado con un color:
-  - 🟣 **Pendiente**: esperando respuesta
-  - 🔵 **Aprobada**
-  - 🔴 **Rechazada**
+  - **Pendiente** (rosa, con un reloj): esperando respuesta
+  - **Aprobada** (azul, con un ✓)
+  - **Rechazada** (rojo, con una ✗)
 
 Desliza la lista hacia abajo para **actualizarla**.
 
-📷 Captura: `mis-ausencias.png`
+![Listado de mis ausencias](capturas/mis-ausencias.png)
 
 ---
 
@@ -77,7 +77,7 @@ Desliza la lista hacia abajo para **actualizarla**.
 
 Sale un aviso con el resultado, por ejemplo *"Ausencia de Elena Ruiz Pastor aprobada"*, y la lista se actualiza.
 
-📷 Captura: `bandeja.png`
+![Bandeja del responsable con aprobar y rechazar](capturas/bandeja.png)
 
 ### Mensajes que pueden salir
 
