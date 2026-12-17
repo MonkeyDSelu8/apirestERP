@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'providers/ajustes_provider.dart';
 import 'providers/ausencias_provider.dart';
 import 'screens/home_screen.dart';
+import 'providers/nominas_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +25,7 @@ class RrhhApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider.value(value: ajustes),
         ChangeNotifierProvider(create: (_) => AusenciasProvider(ajustes)),
+        ChangeNotifierProvider(create: (_) => NominasProvider(ajustes)),
       ],
       child: MaterialApp(
         title: 'RRHH Meseta',
