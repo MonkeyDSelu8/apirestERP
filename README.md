@@ -93,20 +93,13 @@ Colección Postman de ausencias: [`docs/postman/ausencias.postman_collection.jso
 
 ## Uso de asistentes de IA
 
-> El enunciado (apartado 13) pide declarar aquí qué herramientas de IA se han usado y para qué.
-> **Cada miembro del grupo escribe su parte.**
-
-- Paquete A: ____
-- Paquete B: ____
-- Paquete C: ____
-- Paquete D: ____
-
-## Uso de asistentes de IA
-
-Según el apartado 13 del enunciado, se declara el uso de IA como apoyo.
+Según el apartado 13 del enunciado, se declara el uso de IA como apoyo. **Cada miembro del grupo rellena su fila** (las marcadas con ____ están pendientes).
 
 | Herramienta | Quién | Para qué se usó |
 |---|---|---|
+| ____ | Alumno A (empleados y departamentos) | ____ |
+| ____ | Alumno B (fichajes) | ____ |
+| ____ | Alumno C (ausencias) | ____ |
 | Claude (Anthropic) | Alumno D (nóminas, estadísticas y Docker) | Guiar el desarrollo paso a paso del paquete D: estructura del backend en capas, calculadora de nómina, integración con Ventas (I9), estadísticas, pantallas de Flutter con fl_chart, resolución de errores de compilación, Git y Docker, y redacción de documentación (OpenAPI, guías) |
 
-Todo el código entregado ha sido revisado, probado y comprendido por el autor, que puede explicarlo y modificarlo en la defensa.
+Todo el código entregado ha sido revisado, probado y comprendido por su autor, que puede explicarlo y modificarlo en la defensa.
