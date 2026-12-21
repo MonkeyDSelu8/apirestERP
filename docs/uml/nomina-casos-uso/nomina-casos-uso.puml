@@ -1,0 +1,25 @@
+@startuml
+title Paquete D - Casos de uso (nominas y panel)
+left to right direction
+skinparam shadowing false
+
+actor "Tecnico/a RRHH" as T
+actor "Direccion" as D
+actor "Ventas\n(sistema externo)" as V
+
+rectangle "RRHH - Paquete D" {
+  usecase "Generar nominas del mes" as UC1
+  usecase "Consultar listado de nominas" as UC2
+  usecase "Ver detalle de una nomina" as UC3
+  usecase "Consultar cuadro de mando" as UC4
+  usecase "Obtener facturacion por comercial" as UC5
+}
+
+T --> UC1
+T --> UC2
+T --> UC3
+D --> UC4
+T --> UC4
+UC1 ..> UC5 : <<include>>
+UC5 -- V
+@enduml
