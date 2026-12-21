@@ -15,7 +15,9 @@
 
 Problemas que he tenido y cómo los he resuelto:
 
--
+- **La base de datos tiene que llevar datos de demostración.** Sin ellos no hay empleados ni días de vacaciones asignados, y no se puede probar nada. Solución: marcar *Demo data* al crear la base de datos.
+- **Los datos no se pierden al apagar.** Para parar Odoo uso `docker compose stop` (o `down`, sin `-v`). Las pruebas se guardan en los volúmenes de Docker `odoo_odoo_db_data` y `odoo_odoo_web_data`, así que al volver a arrancar sigue todo igual.
+- **Puerto ocupado.** Odoo usa el `8069`. Si otro programa lo usa, se cambia el puerto de la izquierda en `docker-compose.yml` (por ejemplo `8070:8069`).
 
 ## 2. Qué he probado en Odoo (Ausencias / Time Off)
 
@@ -27,7 +29,8 @@ Problemas que he tenido y cómo los he resuelto:
 | Pido dos ausencias que se solapan |No me deja pedirla porque se solapan los dias | [prueba 4](capturas/prueba4/)|
 | Pido más días de vacaciones de los que tengo |Deja seleccionar y hacer los pasos hasta que mandas para aprobar, que salta un mensaje con que no tienes tantos dias disponibles | [prueba 5](capturas/prueba5/)|
 | Pido una baja médica |Mandas la ausencia y queda en pendiente de aprobar, tus dias no cambian aunque las aprueben| [prueba 6](capturas/prueba6/)|
-| ¿Dónde veo los días que me quedan? | En el tablero| |
+| ¿Dónde veo los días que me quedan? | En el tablero| [panel](capturas/prueba1/odoo-panel.png) |
+| Tipos de ausencia y estados | Hay varios tipos (vacaciones pagadas, enfermedad...) y las ausencias se pueden agrupar por estado | [prueba 7](capturas/prueba7/) |
 
 Estados por los que pasa una ausencia en Odoo:
 Pendiente, aprobada, rechazada, primera aprobacion, segunda aprobacion, cancelada
