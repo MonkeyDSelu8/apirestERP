@@ -93,13 +93,13 @@ Colección Postman de ausencias: [`docs/postman/ausencias.postman_collection.jso
 
 ## Uso de asistentes de IA
 
-Según el apartado 13 del enunciado, se declara el uso de IA como apoyo. **Cada miembro del grupo rellena su fila** (las marcadas con ____ están pendientes).
+> El enunciado (apartado 13) pide declarar aquí qué herramientas de IA se han usado y para qué.
+> **Cada miembro del grupo escribe su parte.**
 
-| Herramienta | Quién | Para qué se usó |
-|---|---|---|
-| ____ | Alumno A (empleados y departamentos) | ____ |
-| ____ | Alumno B (fichajes) | ____ |
-| ____ | Alumno C (ausencias) | ____ |
-| Claude (Anthropic) | Alumno D (nóminas, estadísticas y Docker) | Guiar el desarrollo paso a paso del paquete D: estructura del backend en capas, calculadora de nómina, integración con Ventas (I9), estadísticas, pantallas de Flutter con fl_chart, resolución de errores de compilación, Git y Docker, y redacción de documentación (OpenAPI, guías) |
+- Paquete A: ____
+- Paquete B: ____
+- Paquete C: Manuel, he usado claude, la he usado para estructurar el microservicio y escribir codigo, ademas le he dado acceso al repositorio para que pueda ver como iban trabajando mis compañeros y coincidieran las cosas en comun. Sobre todo la he usado como apoyo para explicaciones de codigo y estructura.
+- Paquete D: Alejandro, ha usado Claude (Anthropic) para guiar el desarrollo paso a paso del paquete D: estructura del backend en capas, calculadora de nómina, integración con Ventas (I9), estadísticas, pantallas de Flutter con fl_chart, resolución de errores de compilación, Git y Docker, y redacción de documentación (OpenAPI, guías).
 
 Todo el código entregado ha sido revisado, probado y comprendido por su autor, que puede explicarlo y modificarlo en la defensa.
+
