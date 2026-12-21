@@ -100,3 +100,13 @@ Colección Postman de ausencias: [`docs/postman/ausencias.postman_collection.jso
 - Paquete B: ____
 - Paquete C: ____
 - Paquete D: ____
+
+## Uso de asistentes de IA
+
+Según el apartado 13 del enunciado, se declara el uso de IA como apoyo.
+
+| Herramienta | Quién | Para qué se usó |
+|---|---|---|
+| Claude (Anthropic) | Alumno D (nóminas, estadísticas y Docker) | Guiar el desarrollo paso a paso del paquete D: estructura del backend en capas, calculadora de nómina, integración con Ventas (I9), estadísticas, pantallas de Flutter con fl_chart, resolución de errores de compilación, Git y Docker, y redacción de documentación (OpenAPI, guías) |
+
+Todo el código entregado ha sido revisado, probado y comprendido por el autor, que puede explicarlo y modificarlo en la defensa.
