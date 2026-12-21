@@ -1,0 +1,340 @@
+{
+  "info": {
+    "name": "RRHH - Nominas y estadisticas (Paquete D)",
+    "description": "Pruebas de nominas y estadisticas. Ejecutar en orden con el Collection Runner. Requiere rrhh-service en marcha (docker compose up -d). Si el mes de las variables ya tiene nominas, la peticion 1 dara 409: cambia mes/anio en las variables de la coleccion.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8085"
+    },
+    {
+      "key": "mes",
+      "value": "6"
+    },
+    {
+      "key": "anio",
+      "value": "2025"
+    },
+    {
+      "key": "nominaId",
+      "value": "1"
+    },
+    {
+      "key": "empleadoId",
+      "value": "2"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Generar nominas del mes (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 201 Created', () => pm.response.to.have.status(201));",
+              "const datos = pm.response.json();",
+              "pm.test('Devuelve una nomina por empleado activo', () => pm.expect(datos).to.be.an('array').that.is.not.empty);",
+              "pm.test('Liquido = base + comisiones - SS - IRPF', () => {",
+              "  const n = datos[0];",
+              "  const esperado = n.salarioBase + n.comisiones - n.cotizacionSS - n.retencionIrpf;",
+              "  pm.expect(n.liquido).to.be.closeTo(esperado, 0.011);",
+              "});",
+              "pm.collectionVariables.set('nominaId', datos[0].id);",
+              "pm.collectionVariables.set('empleadoId', datos[0].empleadoId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/nominas/generar",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "nominas",
+            "generar"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mes\": {{mes}},\n  \"anio\": {{anio}}\n}"
+        }
+      }
+    },
+    {
+      "name": "2. Generar de nuevo el mismo mes (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 409 Conflict', () => pm.response.to.have.status(409));",
+              "pm.test('Formato de error comun', () => {",
+              "  const e = pm.response.json();",
+              "  pm.expect(e).to.have.all.keys('timestamp', 'status', 'error', 'message', 'path');",
+              "  pm.expect(e.message).to.include('Ya existe');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/nominas/generar",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "nominas",
+            "generar"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mes\": {{mes}},\n  \"anio\": {{anio}}\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Mes no valido (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('Tiene mensaje de error', () => pm.expect(pm.response.json().message).to.be.a('string').that.is.not.empty);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/nominas/generar",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "nominas",
+            "generar"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mes\": 13,\n  \"anio\": 2026\n}"
+        }
+      }
+    },
+    {
+      "name": "4. Listar nominas por mes y anio (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Todas son del mes pedido', () => {",
+              "  const datos = pm.response.json();",
+              "  pm.expect(datos).to.not.be.empty;",
+              "  datos.forEach(n => pm.expect(n.mes).to.eql(parseInt(pm.collectionVariables.get('mes'))));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/nominas?mes={{mes}}&anio={{anio}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "nominas"
+          ],
+          "query": [
+            {
+              "key": "mes",
+              "value": "{{mes}}"
+            },
+            {
+              "key": "anio",
+              "value": "{{anio}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Listar nominas de un empleado (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Todas son del empleado', () => {",
+              "  pm.response.json().forEach(n => pm.expect(n.empleadoId).to.eql(parseInt(pm.collectionVariables.get('empleadoId'))));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/nominas?empleadoId={{empleadoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "nominas"
+          ],
+          "query": [
+            {
+              "key": "empleadoId",
+              "value": "{{empleadoId}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Detalle de una nomina (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Trae los importes', () => {",
+              "  const n = pm.response.json();",
+              "  pm.expect(n).to.include.keys('salarioBase', 'comisiones', 'cotizacionSS', 'retencionIrpf', 'liquido');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/nominas/{{nominaId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "nominas",
+            "{{nominaId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Detalle de una nomina inexistente (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 404 Not Found', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/nominas/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "nominas",
+            "999999"
+          ]
+        }
+      }
+    },
+    {
+      "name": "8. Estadisticas en formato comun (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200 OK', () => pm.response.to.have.status(200));",
+              "const e = pm.response.json();",
+              "pm.test('Modulo rrhh', () => pm.expect(e.modulo).to.eql('rrhh'));",
+              "pm.test('Tiene los tres KPIs', () => {",
+              "  const claves = e.kpis.map(k => k.clave);",
+              "  pm.expect(claves).to.include.members(['costeSalarialMes', 'horasTrabajadas', 'absentismo']);",
+              "});",
+              "pm.test('Tiene las dos series', () => {",
+              "  const nombres = e.series.map(s => s.nombre);",
+              "  pm.expect(nombres).to.include.members(['plantillaPorRol', 'costeSalarialPorMes']);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/estadisticas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "estadisticas"
+          ]
+        }
+      }
+    }
+  ]
+}
