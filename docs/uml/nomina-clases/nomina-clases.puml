@@ -1,0 +1,123 @@
+@startuml
+title Paquete D - Diagrama de clases (nominas y estadisticas)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+package "controller" {
+  class NominaController {
+    +generar(GenerarNominaRequest): 201
+    +listar(mes, anio, empleadoId): List<NominaResponse>
+    +detalle(id): NominaResponse
+  }
+  class EstadisticasController {
+    +estadisticas(): EstadisticasResponse
+  }
+}
+
+package "service" {
+  class NominaService {
+    +generar(mes, anio): List<NominaResponse>
+    +buscar(mes, anio, empleadoId): List<NominaResponse>
+    +obtener(id): NominaResponse
+  }
+  class CalculadoraNomina {
+    -comisionPct: BigDecimal
+    -ssPct: BigDecimal
+    +calcular(bruto, irpf, esComercial, facturado): Resultado
+  }
+  class EstadisticasService {
+    +generar(): EstadisticasResponse
+  }
+  class OrigenDatosRrhh {
+    +horasTrabajadas(mes): double
+    +absentismo(mes): double
+  }
+}
+
+package "client" {
+  interface VentasPort {
+    +ventasPorComercial(mes, anio): List<VentasComercialDto>
+  }
+  class VentasClient
+  class VentasStub
+}
+
+package "repository" {
+  interface NominaRepository {
+    +existsByEmpleadoIdAndMesAndAnio(): boolean
+    +buscar(mes, anio, empleadoId): List<Nomina>
+    +costeSalarial(mes, anio): BigDecimal
+    +costePorMes(): List<Object[]>
+  }
+  interface EmpleadoRepository {
+    +findByActivoTrue(): List<Empleado>
+    +plantillaPorRol(): List<Object[]>
+  }
+}
+
+package "model" {
+  class Nomina {
+    -id: Long
+    -mes: int
+    -anio: int
+    -salarioBase: BigDecimal
+    -comisiones: BigDecimal
+    -cotizacionSS: BigDecimal
+    -retencionIrpf: BigDecimal
+    -liquido: BigDecimal
+  }
+  class Empleado <<paquete A>> {
+    -id: Long
+    -rol: RolEmpleado
+    -salarioBrutoAnual: BigDecimal
+    -porcentajeIrpf: BigDecimal
+    -activo: boolean
+  }
+  enum RolEmpleado {
+    COMERCIAL
+    ALMACEN
+    COMPRAS
+    ADMINISTRACION
+    RRHH
+    DIRECCION
+  }
+}
+
+package "dto" {
+  class GenerarNominaRequest <<record>> {
+    mes: int
+    anio: int
+  }
+  class NominaResponse <<record>>
+  class VentasComercialDto <<record>> {
+    comercialId: Long
+    totalFacturado: BigDecimal
+  }
+  class EstadisticasResponse <<record>>
+}
+
+package "exception" {
+  class ConflictoException
+  class ServicioNoDisponibleException
+  class GlobalExceptionHandler <<RestControllerAdvice>>
+}
+
+NominaController --> NominaService
+EstadisticasController --> EstadisticasService
+NominaService --> CalculadoraNomina
+NominaService --> NominaRepository
+NominaService --> EmpleadoRepository
+NominaService --> VentasPort
+EstadisticasService --> NominaRepository
+EstadisticasService --> EmpleadoRepository
+EstadisticasService --> OrigenDatosRrhh
+VentasClient ..|> VentasPort
+VentasStub ..|> VentasPort
+Nomina "0..*" --> "1" Empleado
+Empleado --> RolEmpleado
+NominaService ..> NominaResponse
+NominaService ..> ConflictoException
+VentasClient ..> ServicioNoDisponibleException
+GlobalExceptionHandler ..> ConflictoException
+GlobalExceptionHandler ..> ServicioNoDisponibleException
+@enduml

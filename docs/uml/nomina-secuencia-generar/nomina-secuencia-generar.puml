@@ -1,0 +1,57 @@
+@startuml
+title Secuencia: generar las nominas de un mes (integracion I9)
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+
+actor "Tecnico/a RRHH" as U
+participant "rrhh-app\n(Flutter)" as APP
+participant "NominaController" as C
+participant "NominaService" as S
+participant "NominaRepository /\nEmpleadoRepository" as R
+participant "VentasPort\n(VentasClient)" as V
+participant "ventas-service" as VS
+participant "CalculadoraNomina" as K
+database "rrhh-db" as DB
+
+U -> APP : elige mes y anio, pulsa "Generar nominas"
+APP -> C : POST /api/nominas/generar {mes, anio}
+C -> C : validar mes 1-12 y anio (@Valid)
+C -> S : generar(mes, anio)
+activate S
+S -> R : findByActivoTrue()
+R --> S : empleados activos
+
+loop por cada empleado activo
+  S -> R : existsByEmpleadoIdAndMesAndAnio()
+  R --> S : existe?
+end
+
+alt ya existe la nomina de algun empleado
+  S --> C : ConflictoException
+  C --> APP : 409 Conflict {message}
+  APP --> U : SnackBar con el mensaje
+else no existe ninguna
+  S -> V : ventasPorComercial(mes, anio)
+  V -> VS : GET /api/estadisticas/ventas-por-comercial?mes=&anio= (timeout 3 s)
+  alt Ventas no responde o falla
+    VS --> V : sin respuesta / error
+    V --> S : ServicioNoDisponibleException
+    S --> C : excepcion (se deshace la transaccion)
+    C --> APP : 503 Service Unavailable {message}
+    APP --> U : SnackBar "Ventas no responde"
+  else Ventas responde
+    VS --> V : 200 [{comercialId, totalFacturado}]
+    V --> S : lista de ventas por comercial
+    loop por cada empleado activo
+      S -> K : calcular(bruto, IRPF, esComercial, facturado)
+      K --> S : base, comisiones, SS, IRPF, liquido
+      S -> R : save(nomina)
+      R -> DB : INSERT nomina
+    end
+    S --> C : lista de NominaResponse
+    deactivate S
+    C --> APP : 201 Created [nominas]
+    APP --> U : SnackBar de exito y lista actualizada
+  end
+end
+@enduml

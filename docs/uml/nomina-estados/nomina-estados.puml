@@ -1,0 +1,16 @@
+@startuml
+title Nominas de un mes: ciclo de vida del proceso de generacion
+skinparam shadowing false
+
+note as N
+  La entidad Nomina no tiene campo "estado".
+  Este diagrama describe el estado del MES
+  (conjunto de nominas de un empleado y mes).
+end note
+
+[*] --> SinGenerar
+SinGenerar --> SinGenerar : generar con Ventas caido\n[503, no se guarda nada]
+SinGenerar --> Generada : generar\n[sin duplicados, Ventas responde]
+Generada --> Generada : generar otra vez\n[409 Conflict]
+Generada --> [*]
+@enduml
